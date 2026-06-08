@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>1 · Coleta dos hashes (secretsdump)</h1>
+  <p>No terminal da sua máquina de teste, rode o <strong>impacket-secretsdump</strong>
+  apontando para um DC e salve a saída. Recomendado usar <code>-user-status</code>
+  (traz ativo/inativo) e <code>-history</code> (traz o histórico de senhas):</p>
+
+  <div class="cmd">impacket-secretsdump -just-dc-ntlm -user-status -history DOMINIO/usuario@IP_DO_DC | tee dump_{{ meta.client }}.txt<button class="copy" data-cmd="impacket-secretsdump -just-dc-ntlm -user-status -history DOMINIO/usuario@IP_DO_DC | tee dump.txt">copiar</button></div>
+
+  <p class="hint">Dica: o <code>tee</code> mostra na tela e já salva no arquivo, como você costuma fazer.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    <label>Arquivo do secretsdump</label>
+    <input type="file" name="dumpfile" accept=".txt,.ntds,.secrets,text/plain">
+    <label>… ou cole o conteúdo aqui</label>
+    <textarea name="dumptext" placeholder="DOMINIO\\usuario:1103:aad3b...:31d6c...::: (status=Enabled)"></textarea>
+    <div class="actions"><button class="btn">Analisar e continuar →</button></div>
+  </form>
+</div>
+
+{% if summary %}
+<div class="card">
+  <h2>Resumo do último dump enviado</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v">{{ summary.accounts }}</div><div class="l">Contas</div></div>
+    <div class="kpi"><div class="v">{{ summary.ntlm }}</div><div class="l">Linhas NTLM</div></div>
+    <div class="kpi"><div class="v">{{ summary.history }}</div><div class="l">Histórico</div></div>
+    <div class="kpi"><div class="v">{{ summary.kerb }}</div><div class="l">Kerberos</div></div>
+    <div class="kpi"><div class="v">{{ summary.machine }}</div><div class="l">Máquinas ($)</div></div>
+    <div class="kpi"><div class="v">{{ summary.empty }}</div><div class="l">Senha vazia</div></div>
+  </div>
+  <div class="actions"><a class="btn secondary" href="{{ url_for('ldap', job_id=meta.job_id) }}">Ir para enriquecimento LDAP →</a></div>
+</div>
+{% endif %}
+{% endblock %}

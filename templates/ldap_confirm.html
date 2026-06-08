@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="gate">
+    <h2>⚠️ Vou fazer uma conexão externa. Posso continuar?</h2>
+    <p>Pretendo conectar via <strong>LDAP</strong> em <strong>{{ valid|length }}</strong>
+    controlador(es) de domínio para coletar último login, pwdLastSet e UAC:</p>
+    <ul>
+      {% for ip in valid %}<li><code>{{ ip }}</code></li>{% endfor %}
+    </ul>
+    {% if invalid %}
+      <p class="hint">Ignorados (formato inválido): {{ invalid|join(', ') }}</p>
+    {% endif %}
+    <p class="hint">Em caso de timeout/erro, cada DC será tentado pelo menos 3 vezes.
+    As credenciais são usadas apenas em memória.</p>
+
+    <form method="post">
+      <input type="hidden" name="dc_ips" value="{{ valid|join('\n') }}">
+      <input type="hidden" name="domain" value="{{ domain }}">
+      <input type="hidden" name="base_dn" value="{{ base_dn }}">
+      <input type="hidden" name="bind_user" value="{{ bind_user }}">
+      <input type="hidden" name="bind_pass" value="{{ bind_pass }}">
+      <div class="actions">
+        <button class="btn ok" name="action" value="authorize">✓ Autorizar e conectar</button>
+        <button class="btn warn" name="action" value="wait">Aguardar (não conectar agora)</button>
+        <a class="btn secondary" href="{{ url_for('ldap', job_id=meta.job_id) }}">Editar DCs</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

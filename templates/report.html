@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>6 · Relatórios gerados</h1>
+  <p>Os arquivos foram gerados localmente em <code>storage/{{ meta.job_id }}/reports/</code>.
+  {% if not has_crack %}<br><span class="hint">Observação: gerado sem dados de quebra de senha (etapa 5 não concluída).</span>{% endif %}</p>
+  <div class="dl-grid">
+    <div class="dl-card">
+      <div class="ic">📄</div><h2>DOCX</h2>
+      <p class="hint">Relatório completo (modelo AvocadoPass)</p>
+      <a class="btn" href="{{ url_for('download_report', job_id=meta.job_id, kind='docx') }}">Baixar</a>
+    </div>
+    <div class="dl-card">
+      <div class="ic">📊</div><h2>Excel</h2>
+      <p class="hint">Dashboard (pizza + faixas)</p>
+      <a class="btn" href="{{ url_for('download_report', job_id=meta.job_id, kind='xlsx') }}">Baixar</a>
+    </div>
+    <div class="dl-card">
+      <div class="ic">🗂️</div><h2>CSV</h2>
+      <p class="hint">Consolidado por usuário</p>
+      <a class="btn" href="{{ url_for('download_report', job_id=meta.job_id, kind='csv') }}">Baixar</a>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{{ url_for('analysis', job_id=meta.job_id) }}">← Voltar à análise</a>
+    <a class="btn secondary" href="{{ url_for('index') }}">Novo projeto</a>
+  </div>
+</div>
+{% endblock %}

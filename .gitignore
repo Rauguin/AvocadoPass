@@ -1,0 +1,20 @@
+# dados sensíveis dos assessments — NUNCA versionar
+storage/
+*.pot
+*.db
+*.ntds
+dump*.txt
+*secretsdump*
+resultado_hashcat*.txt
+colaboradores*.xlsx
+ntlm_para_quebrar.txt
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# os/editor
+.DS_Store
+*.swp

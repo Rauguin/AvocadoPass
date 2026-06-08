@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>2 · Enriquecimento LDAP nos DCs</h1>
+  <p>O servidor pode consultar os controladores de domínio para coletar o
+  <strong>último login</strong> (consolidando o máximo entre todos os DCs),
+  <code>pwdLastSet</code> e o status real das contas (UAC). Informe os DCs:</p>
+
+  <form method="post">
+    <label>IPs / hosts dos DCs (quantos quiser — um por linha, vírgula ou espaço)</label>
+    <textarea name="dc_ips" placeholder="10.0.0.10&#10;10.0.0.11&#10;dc03.dominio.local"></textarea>
+    <div class="row">
+      <div>
+        <label>Domínio (FQDN)</label>
+        <input type="text" name="domain" placeholder="dominio.local">
+      </div>
+      <div>
+        <label>Base DN (opcional, sobrepõe o domínio)</label>
+        <input type="text" name="base_dn" placeholder="DC=dominio,DC=local">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Usuário de bind (DOMINIO\\usuario)</label>
+        <input type="text" name="bind_user" placeholder="DOMINIO\\leitor">
+      </div>
+      <div>
+        <label>Senha do bind <span class="hint">(usada só em memória, nunca salva)</span></label>
+        <input type="password" name="bind_pass">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" name="action" value="validate">Validar IPs e revisar →</button>
+      <button class="btn ghost" name="action" value="skip"
+        onclick="return confirm('Pular o LDAP? Você perde último login/dormência, mas mantém ativo/inativo do dump se ele tiver -user-status.');">
+        Pular esta etapa
+      </button>
+    </div>
+    <p class="hint">Antes de qualquer conexão, o servidor vai te perguntar
+      <em>“Vou conectar nesses DCs. Posso continuar?”</em> — nada é feito sem sua autorização.</p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Novo Password Assessment</h1>
+  <p class="muted">Assistente guiado: você sobe o secretsdump, o servidor coleta o
+  último login nos DCs via LDAP (com sua autorização), cruza com os colaboradores
+  e gera os relatórios — tudo localmente.</p>
+  <form method="post" action="{{ url_for('new_job') }}">
+    <label for="client">Nome do cliente / domínio</label>
+    <input type="text" id="client" name="client" placeholder="Ex: CONTOSO.COM.BR" required>
+    <div class="actions"><button class="btn">Iniciar projeto →</button></div>
+  </form>
+</div>
+
+{% if jobs %}
+<div class="card">
+  <h2>Projetos existentes</h2>
+  <ul class="joblist">
+    {% for j in jobs %}
+    <li>
+      <span><strong>{{ j.client }}</strong>
+        <span class="hint">· {{ j.created }} · etapa: {{ j.state }}</span></span>
+      <span><a href="{{ url_for('collect', job_id=j.job_id) }}">abrir →</a></span>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

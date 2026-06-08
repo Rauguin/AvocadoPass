@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>3 · Colaboradores (Excel)</h1>
+  <p>Opcional. Suba a planilha com os dados dos colaboradores (nome, e-mail, área).
+  Você associa cada coluna na tela seguinte. O cruzamento usa o
+  <strong>login/sAMAccountName</strong>.</p>
+
+  <div class="gate" style="margin:1rem 0">
+    <h2>⚠️ A planilha precisa estar DESPROTEGIDA</h2>
+    <p>Arquivos com <strong>proteção por DRM / Azure Information Protection
+    (rótulo de confidencialidade) ou senha</strong> <u>não podem ser lidos</u> pelo
+    sistema. Antes de enviar, abra a planilha no Excel e
+    <strong>remova a proteção</strong>:</p>
+    <ul>
+      <li>Rótulo de confidencialidade: <em>Arquivo → Informações → Rótulo de
+        Confidencialidade → remover</em> (ou “Sem rótulo / Público”);</li>
+      <li>Senha de abertura: <em>Arquivo → Informações → Proteger Pasta de
+        Trabalho → Criptografar com Senha → apagar a senha</em>;</li>
+      <li>Salve uma cópia em <code>.xlsx</code> e envie essa cópia.</li>
+    </ul>
+    <p class="hint">Tudo é processado localmente; o arquivo não sai deste computador.</p>
+  </div>
+
+  {% if not uploaded %}
+  <form method="post" enctype="multipart/form-data">
+    <label>Arquivo .xlsx</label>
+    <input type="file" name="xlsx" accept=".xlsx">
+    <div class="actions">
+      <button class="btn" name="action" value="upload">Enviar e mapear colunas →</button>
+      <button class="btn ghost" name="action" value="skip">Pular (analisar sem colaboradores)</button>
+    </div>
+  </form>
+  {% else %}
+  <form method="post">
+    <input type="hidden" name="action" value="confirm">
+    <input type="hidden" name="sheet" value="{{ sheet }}">
+    <p>Aba: <strong>{{ sheet }}</strong>. Associe as colunas:</p>
+    <div class="row">
+      {% for field, label, req in [('login','Login / sAMAccountName (obrigatório)',true),('nome','Nome completo',false),('email','E-mail',false),('area','Área / Setor',false)] %}
+      <div>
+        <label>{{ label }}</label>
+        <select name="{{ field }}">
+          <option value="-1">— não usar —</option>
+          {% for h in headers %}
+          <option value="{{ loop.index0 }}" {{ 'selected' if guess[field]==loop.index0 else '' }}>{{ h }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="actions">
+      <button class="btn">Confirmar cruzamento →</button>
+      <a class="btn secondary" href="{{ url_for('mapping', job_id=meta.job_id) }}">Trocar arquivo</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>4 · Análise consolidada</h1>
+  <div class="kpis">
+    <div class="kpi"><div class="v">{{ kpis.n_users }}</div><div class="l">Contas de usuário</div></div>
+    <div class="kpi ok"><div class="v">{{ '%.1f'|format(kpis.pct_active) }}%</div><div class="l">Ativas ({{ kpis.n_active }})</div></div>
+    <div class="kpi"><div class="v">{{ '%.1f'|format(kpis.pct_disabled) }}%</div><div class="l">Desativadas ({{ kpis.n_disabled }})</div></div>
+    <div class="kpi crit"><div class="v">{{ '%.1f'|format(kpis.pct_reuso) }}%</div><div class="l">Reuso de senha</div></div>
+    <div class="kpi warn"><div class="v">{{ kpis.n_history_reused }}</div><div class="l">Repetiram p/ histórico</div></div>
+    <div class="kpi"><div class="v">{{ kpis.n_no_change }}</div><div class="l">Nunca trocaram</div></div>
+    <div class="kpi warn"><div class="v">{{ kpis.n_privileged }}</div><div class="l">Privilegiadas</div></div>
+    <div class="kpi"><div class="v">{{ kpis.n_dormant }}</div><div class="l">Dormentes (&gt;90d)</div></div>
+    <div class="kpi crit"><div class="v">{{ kpis.n_empty_active }}</div><div class="l">Senha vazia (ativas)</div></div>
+    <div class="kpi"><div class="v">{{ kpis.unique_nt }}/{{ kpis.total_nt }}</div><div class="l">Hashes únicos/total</div></div>
+  </div>
+  {% if not kpis.has_ldap %}<p class="hint">⚠ Sem dados de LDAP: “último login/dormente” indisponível; ativo/inativo vem do <code>-user-status</code> do dump.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Quebra de senhas (Hashcat)</h2>
+  <p>Geramos <strong>{{ n_hashes }}</strong> hashes NTLM únicos (sem contas de
+  máquina nem senha vazia) em <code>{{ '/'.join(['...', 'ntlm_para_quebrar.txt']) }}</code>.
+  <a href="{{ url_for('download_hashes', job_id=meta.job_id) }}">Baixar arquivo de hashes</a>.</p>
+
+  <form method="get" class="row">
+    <div><label>Wordlist</label><input type="text" name="wordlist" value="{{ wordlist }}"></div>
+    <div><label>Regra (.rule)</label><input type="text" name="rule" value="{{ rule }}"></div>
+    <div style="flex:0"><label>&nbsp;</label><button class="btn secondary">Atualizar comandos</button></div>
+  </form>
+
+  {% for c in cmds %}
+  <div class="cmd-label">{{ c.label }}</div>
+  <div class="cmd">{{ c.cmd }}<button class="copy" data-cmd="{{ c.cmd }}">copiar</button></div>
+  {% endfor %}
+
+  <div class="actions">
+    <a class="btn" href="{{ url_for('crack', job_id=meta.job_id) }}">Já quebrei — enviar resultado →</a>
+    <a class="btn secondary" href="{{ url_for('report', job_id=meta.job_id) }}">Gerar relatório (sem quebra)</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Detalhe por usuário <span class="hint">(mostrando até 500 de {{ n_rows }}, ordenado por risco)</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Usuário</th><th>Nome</th><th>Status</th><th>Risco</th><th>Seq.</th><th>Últ. login</th><th>Troca senha</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><code>{{ r.sam }}</code> {% if r.privileged %}<span class="badge tag-priv">PRIV</span>{% endif %}</td>
+          <td>{{ r.nome }}</td>
+          <td>{{ r.status }}</td>
+          <td><span class="badge r{{ r.risk }}">{{ r.risk_label }}</span></td>
+          <td>{{ r.seq if r.seq else '-' }}</td>
+          <td>{{ r.log_fmt or '—' }}</td>
+          <td>{{ r.pwd_fmt or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>2 · Resultado da sincronização LDAP</h1>
+  <p>Total de contas lidas (consolidado entre DCs): <strong>{{ n_users }}</strong> usuários únicos.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>DC</th><th>Status</th><th>Tentativas</th><th>Lidos</th><th>Detalhe</th></tr></thead>
+      <tbody>
+        {% for d in per_dc %}
+        <tr>
+          <td><code>{{ d.server }}</code></td>
+          <td>
+            {% if d.status == 'ok' %}<span class="dc-ok">OK</span>
+            {% elif d.status == 'timeout' %}<span class="dc-to">TIMEOUT</span>
+            {% else %}<span class="dc-err">FALHA</span>{% endif %}
+          </td>
+          <td>{{ d.attempts }}</td>
+          <td>{{ d.read }}</td>
+          <td class="hint">{{ d.message }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('mapping', job_id=meta.job_id) }}">Continuar para colaboradores →</a>
+    <a class="btn secondary" href="{{ url_for('ldap', job_id=meta.job_id) }}">Refazer LDAP</a>
+  </div>
+</div>
+
+{% if policy %}
+<div class="card">
+  <h2>Política de senhas coletada</h2>
+  <p class="hint">Vai direto para a seção “Política de senhas” do relatório DOCX.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">{{ policy.min_length if policy.min_length is not none else '—' }}</div><div class="l">Comprimento mínimo</div></div>
+    <div class="kpi"><div class="v">{{ '%g dias'|format(policy.max_age_days) if policy.max_age_days else 'nunca' }}</div><div class="l">Validade máxima</div></div>
+    <div class="kpi"><div class="v">{{ policy.history_length if policy.history_length is not none else '—' }}</div><div class="l">Histórico lembrado</div></div>
+    <div class="kpi {{ 'ok' if policy.complexity else 'crit' }}"><div class="v">{{ 'Sim' if policy.complexity else 'Não' }}</div><div class="l">Complexidade</div></div>
+    <div class="kpi"><div class="v">{{ policy.lockout_threshold if policy.lockout_threshold else 'off' }}</div><div class="l">Bloqueio (tentativas)</div></div>
+    <div class="kpi {{ 'crit' if policy.reversible_encryption else '' }}"><div class="v">{{ 'Sim' if policy.reversible_encryption else 'Não' }}</div><div class="l">Cripto reversível</div></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

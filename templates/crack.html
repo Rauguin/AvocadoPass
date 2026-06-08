@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>5 · Senhas quebradas</h1>
+  <p>Suba o resultado do hashcat no formato <code>hash:senha</code> (a saída do
+  comando <code>--show</code> da etapa anterior).</p>
+  <form method="post" enctype="multipart/form-data">
+    <label>Arquivo de resultado (resultado_hashcat.txt)</label>
+    <input type="file" name="crackfile" accept=".txt,.pot,text/plain">
+    <label>… ou cole o conteúdo</label>
+    <textarea name="cracktext" placeholder="31d6cfe0d16ae931b73c59d7e0c089c0:&#10;5f4dcc3b5aa765d61d8327deb882cf99:password"></textarea>
+    <div class="actions"><button class="btn">Cruzar e analisar →</button></div>
+  </form>
+</div>
+
+{% if ck %}
+<div class="card">
+  <h2>Resultado da quebra</h2>
+  <div class="kpis">
+    <div class="kpi crit"><div class="v">{{ '%.1f'|format(ck.pct_cracked) }}%</div><div class="l">Senhas descobertas</div></div>
+    <div class="kpi"><div class="v">{{ ck.cracked_unique }}/{{ ck.universe }}</div><div class="l">Hashes únicos quebrados</div></div>
+    <div class="kpi"><div class="v">{{ ck.n_cracked_accounts }}</div><div class="l">Contas afetadas</div></div>
+    <div class="kpi warn"><div class="v">{{ ck.n_cracked_active }}</div><div class="l">Ativas quebradas</div></div>
+    <div class="kpi"><div class="v">{{ ck.n_cracked_disabled }}</div><div class="l">Inativas quebradas</div></div>
+    <div class="kpi crit"><div class="v">{{ ck.n_cracked_privileged }}</div><div class="l">Privilegiadas quebradas</div></div>
+    <div class="kpi crit"><div class="v">{{ ck.n_blank_active }}</div><div class="l">Senha em branco (ativas)</div></div>
+  </div>
+
+  <div class="row" style="margin-top:1rem">
+    <div>
+      <h2>Top senhas reutilizadas</h2>
+      <div class="table-wrap">
+        <table><thead><tr><th>Senha</th><th>Ocorr.</th></tr></thead><tbody>
+        {% for s in ck.top_total %}<tr><td>{{ s.senha }}</td><td>{{ s.count }}</td></tr>{% endfor %}
+        </tbody></table>
+      </div>
+    </div>
+    <div>
+      <h2>Distribuição por tamanho</h2>
+      <div class="table-wrap">
+        <table><thead><tr><th>Tamanho</th><th>Qtd</th></tr></thead><tbody>
+        {% for t in ck.dist_tam %}<tr><td>{{ t.tam }}</td><td>{{ t.count }}</td></tr>{% endfor %}
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="actions"><a class="btn" href="{{ url_for('report', job_id=meta.job_id) }}">Gerar relatório final →</a></div>
+</div>
+{% endif %}
+{% endblock %}
