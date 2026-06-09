@@ -52,26 +52,26 @@ para um relatório apresentável o mais rápido possível.**
 
 ### Nativo (Linux/Kali)
 ```bash
-cd pwassess-web
+cd AvocadoPass
 ./run.sh
 # abra http://127.0.0.1:5000
 ```
 
 ### Nativo (Windows)
 ```powershell
-cd pwassess-web
+cd AvocadoPass
 ./run.ps1
 ```
 
 ### Docker
 ```bash
-cd pwassess-web
+cd AvocadoPass
 docker compose up --build
 # abra http://127.0.0.1:5000
 ```
 > Para o LDAP alcançar os DCs a partir do container, ele precisa de rota até a
 > rede deles. Se os DCs só forem visíveis pelo host, rode com a rede do host:
-> `docker compose run --rm --network host pwassess` (ou ajuste o compose).
+> `docker compose run --rm --network host avocadopass` (ou ajuste o compose).
 
 > ⚠️ **Atenção ao expor o servidor:** por padrão o bind é `127.0.0.1` e **não há
 > autenticação** — o app pressupõe uso local e single-user. Se você setar
@@ -91,7 +91,7 @@ O último comando gera exatamente o formato `hash:senha` esperado no upload da e
 ## Testar com a amostra
 
 ```bash
-cd pwassess-web
+cd AvocadoPass
 python sample/make_sample_xlsx.py          # gera colaboradores_sample.xlsx
 python -m pytest tests/ -q                 # ou: python tests/test_core.py
 ```

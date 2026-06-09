@@ -1,7 +1,7 @@
 services:
-  pwassess:
+  avocadopass:
     build: .
-    container_name: pwassess-web
+    container_name: avocadopass
     # publica SÓ no localhost do host — não exponha em rede
     ports:
       - "127.0.0.1:5000:5000"
@@ -12,6 +12,6 @@ services:
 
 # Para coletar LDAP nos DCs a partir do container, ele precisa de rota até os DCs.
 # Se os DCs só forem alcançáveis pela rede do host, use a rede do host:
-#   docker compose run --rm --network host pwassess
+#   docker compose run --rm --network host avocadopass
 # ou descomente abaixo e remova o bloco "ports" (host network ignora port mapping):
 #   network_mode: host
